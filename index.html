@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>🌌 Jira Space Evolução</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+font-family:Segoe UI;
+background:black;
+color:white;
+}
+
+.star{
+position:absolute;
+width:2px;
+height:2px;
+background:white;
+border-radius:50%;
+animation:blink 2s infinite alternate;
+}
+
+@keyframes blink{0%{opacity:0.2;}100%{opacity:1;}}
+
+.nebula{
+position:absolute;
+width:400px;
+height:400px;
+border-radius:50%;
+filter:blur(80px);
+opacity:0.25;
+animation:moveNebula 25s infinite linear;
+}
+
+@keyframes moveNebula{
+0%{transform:translate(0,0);}
+50%{transform:translate(120px,-90px);}
+100%{transform:translate(0,0);}
+}
+
+.planeta{
+position:absolute;
+width:130px;
+height:130px;
+border-radius:50%;
+background:radial-gradient(circle,#444,#111);
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+box-shadow:0 0 25px cyan;
+}
+
+#foguete{
+position:absolute;
+font-size:46px;
+transition:transform 1.8s ease;
+filter:drop-shadow(0 0 12px cyan);
+text-shadow:0 0 10px cyan;
+pointer-events: none;
+}
+
+#quiz{
+position:absolute;
+bottom:20px;
+left:50%;
+transform:translateX(-50%);
+width:450px;
+background:rgba(0,0,0,0.85);
+padding:15px;
+border-radius:15px;
+border:1px solid rgba(0,255,255,0.3);
+}
+
+#resumo{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:600px;
+padding:20px;
+background:rgba(0,0,0,0.95);
+border:1px solid cyan;
+border-radius:15px;
+display:none;
+text-align:center;
+font-size:18px;
+}
+
+button{
+margin:5px;
+padding:10px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:linear-gradient(90deg,#00ffcc,#00aaff);
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div id="foguete">🚀</div>
+
+<div class="planeta" style="left:120px;top:200px;">Atlassian</div>
+<div class="planeta" style="left:420px;top:100px;">Issues</div>
+<div class="planeta" style="left:720px;top:250px;">Agile</div>
+<div class="planeta" style="left:1020px;top:150px;">Workflow</div>
+
+<div id="quiz">
+<h3 id="pergunta"></h3>
+<div id="opcoes"></div>
+<p id="resultado"></p>
+</div>
+
+<div id="resumo"></div>
+
+<script>
+
+/* ESTRELAS */
+for(let i=0;i<160;i++){
+let s=document.createElement("div");
+s.className="star";
+s.style.left=Math.random()*window.innerWidth+"px";
+s.style.top=Math.random()*window.innerHeight+"px";
+document.body.appendChild(s);
+}
+
+/* NEBULOSAS */
+for(let i=0;i<3;i++){
+let n=document.createElement("div");
+n.className="nebula";
+n.style.left=Math.random()*window.innerWidth+"px";
+n.style.top=Math.random()*window.innerHeight+"px";
+n.style.background=["#6a00ff","#00d4ff","#ff00aa"][i];
+document.body.appendChild(n);
+}
+
+/* PLANETAS */
+const planetas=[
+{x:120,y:200},
+{x:420,y:100},
+{x:720,y:250},
+{x:1020,y:150}
+];
+
+/* RESUMOS */
+const resumos=[
+"🪐 ATLASSIAN: Jira, Confluence, Opsgenie e JSM integrados na nuvem.",
+"🪐 ISSUES: Tarefas, bugs e atividades do projeto.",
+"🪐 AGILE: Sprints, colaboração e entrega contínua.",
+"🪐 WORKFLOW: Fluxo To Do → In Progress → Done."
+];
+
+/* PERGUNTAS */
+const perguntasBase=[
+
+{p:"O que é Confluence?",o:["Documentação colaborativa","Sistema operacional","Hardware"],c:"Documentação colaborativa",d:"Ferramenta para criar e compartilhar documentos."},
+{p:"JSM serve para?",o:["Gestão de serviços de TI","Edição de vídeo","Banco de dados"],c:"Gestão de serviços de TI",d:"Gerencia chamados e suporte."},
+{p:"Opsgenie faz?",o:["Gestão de alertas","Desenvolvimento de jogos","Armazenamento local"],c:"Gestão de alertas",d:"Monitora e envia alertas de incidentes."},
+{p:"Cloud é?",o:["Serviço online","Memória RAM","Processador"],c:"Serviço online",d:"Uso de sistemas pela internet."},
+{p:"Integração é?",o:["Conectar sistemas","Criar imagens","Formatar PC"],c:"Conectar sistemas",d:"Liga ferramentas diferentes."},
+{p:"Confluence armazena?",o:["Conteúdo e documentos","Drivers","Firmware"],c:"Conteúdo e documentos",d:"Guarda informações da equipe."},
+{p:"JSM gerencia?",o:["Chamados e incidentes","Arquivos locais","Jogos"],c:"Chamados e incidentes",d:"Organiza suporte técnico."},
+{p:"Opsgenie monitora?",o:["Incidentes","Usuários offline","Impressoras"],c:"Incidentes",d:"Detecta problemas no sistema."},
+
+{p:"Issue é?",o:["Tarefa ou problema","Placa de vídeo","Cabo"],c:"Tarefa ou problema",d:"Item de trabalho no Jira."},
+{p:"Bug é?",o:["Erro no sistema","Atualização","Backup"],c:"Erro no sistema",d:"Falha no software."},
+{p:"Backlog é?",o:["Lista de tarefas","Cache","CPU"],c:"Lista de tarefas",d:"Tarefas pendentes."},
+{p:"Assignee é?",o:["Responsável pela tarefa","Servidor","Sistema"],c:"Responsável pela tarefa",d:"Quem executa a tarefa."},
+{p:"Done é?",o:["Concluído","Teste","Erro"],c:"Concluído",d:"Tarefa finalizada."},
+{p:"To Do é?",o:["A fazer","Finalizado","Erro"],c:"A fazer",d:"Ainda não iniciado."},
+{p:"In Progress é?",o:["Em andamento","Cancelado","Offline"],c:"Em andamento",d:"Sendo executado."},
+
+{p:"Agile é?",o:["Metodologia de desenvolvimento","Banco de dados","Sistema"],c:"Metodologia de desenvolvimento",d:"Entrega contínua e rápida."},
+{p:"Sprint é?",o:["Ciclo de trabalho","Erro","Hardware"],c:"Ciclo de trabalho",d:"Período de execução."},
+{p:"Scrum é?",o:["Framework ágil","Linguagem","Servidor"],c:"Framework ágil",d:"Modelo de gestão ágil."},
+{p:"Kanban é?",o:["Quadro de tarefas","Processador","Sistema"],c:"Quadro de tarefas",d:"Visualiza fluxo de tarefas."},
+{p:"Daily é?",o:["Reunião rápida","Deploy","Backup"],c:"Reunião rápida",d:"Alinhamento diário."},
+{p:"Agile valoriza?",o:["Flexibilidade","Rigidez","Processos fixos"],c:"Flexibilidade",d:"Adaptação a mudanças."},
+
+{p:"Workflow é?",o:["Fluxo de trabalho","RAM","Antivírus"],c:"Fluxo de trabalho",d:"Caminho da tarefa."},
+{p:"Status é?",o:["Estado da tarefa","Cor","Rede"],c:"Estado da tarefa",d:"Etapa atual."},
+{p:"Processo é?",o:["Conjunto de etapas","Hardware","App"],c:"Conjunto de etapas",d:"Sequência organizada."},
+{p:"Fluxo ajuda?",o:["Organização do trabalho","Erro","Travamento"],c:"Organização do trabalho",d:"Melhora controle."},
+{p:"Automação é?",o:["Execução automática","Erro humano","Manual"],c:"Execução automática",d:"Processo automático"}
+
+];
+
+let i=0;
+let planetaAtual=0;
+let progresso=0;
+let bloqueado=false;
+
+const foguete=document.getElementById("foguete");
+const resumo=document.getElementById("resumo");
+
+function mover(){
+let p=planetas[planetaAtual];
+if(!p) return;
+foguete.style.transform=`translate(${p.x + progresso*8}px,${p.y}px)`;
+}
+
+function mostrarResumo(){
+bloqueado=true;
+
+resumo.style.display="block";
+resumo.innerText=resumos[planetaAtual];
+
+setTimeout(()=>{
+resumo.style.display="none";
+progresso=0;
+planetaAtual++;
+bloqueado=false;
+mostrar();
+},3000);
+}
+
+function mostrar(){
+
+if(bloqueado) return;
+
+if(planetaAtual>=planetas.length){
+document.getElementById("pergunta").innerText="🏆 FIM DA GALÁXIA!";
+document.getElementById("opcoes").innerHTML="";
+return;
+}
+
+let q=perguntasBase[i % perguntasBase.length];
+
+document.getElementById("pergunta").innerText=q.p;
+
+let op=document.getElementById("opcoes");
+op.innerHTML="";
+
+let opcoesEmbaralhadas=[...q.o].sort(()=>Math.random()-0.5);
+
+opcoesEmbaralhadas.forEach(r=>{
+let b=document.createElement("button");
+b.innerText=r;
+b.onclick=()=>responder(r,q);
+op.appendChild(b);
+});
+
+mover();
+}
+
+function responder(r,q){
+
+if(bloqueado) return;
+
+if(r===q.c){
+progresso++;
+document.getElementById("resultado").innerText="✅ Correto! " + q.d;
+
+if(progresso>=25){
+mostrarResumo();
+return;
+}
+
+}else{
+document.getElementById("resultado").innerText="❌ Errado!";
+}
+
+i++;
+setTimeout(mostrar,500);
+}
+
+mostrar();
+
+</script>
+
+</body>
+</html>
